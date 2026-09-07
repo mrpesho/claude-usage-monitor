@@ -12,17 +12,37 @@
     html {
       width: 310px;
       max-width: 310px;
+      height: 500px;
+    }
+
+    html.browser-chrome {
+      overflow: hidden;
     }
 
     body {
-      width: 310px;
-      max-width: 310px;
+      width: 100%;
+      height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: #1a1a1a;
       color: #e5e5e5;
       padding: 16px 12px;
       overflow-x: hidden;
       overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .browser-chrome body {
+      scrollbar-gutter: stable;
+    }
+
+    .browser-firefox,
+    .browser-firefox body {
+      width: 334px;
+      max-width: 334px;
+    }
+
+    .browser-firefox body {
+      padding-right: 22px;
     }
 
     .header {
@@ -160,9 +180,6 @@
       opacity: 0.85;
     }
 
-    .usage-section.expanded .usage-header {
-      margin-bottom: 8px;
-    }
 
     .toggle-icon {
       font-size: 14px;
@@ -176,19 +193,20 @@
       flex-shrink: 0;
     }
 
+    .usage-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.2s ease;
+    }
+
+    .usage-section.expanded .usage-body-wrap {
+      grid-template-rows: 1fr;
+    }
+
     .usage-body {
+      min-height: 0;
       overflow: hidden;
-      transition: max-height 0.2s ease, opacity 0.2s ease;
-    }
-
-    .usage-section.collapsed .usage-body {
-      max-height: 0;
-      opacity: 0;
-    }
-
-    .usage-section.expanded .usage-body {
-      max-height: 300px;
-      opacity: 1;
+      padding-top: 8px;
     }
 
     .usage-label {
@@ -311,6 +329,7 @@
       font-size: 11px;
       cursor: pointer;
       margin-top: 8px;
+      margin-bottom: 12px;
     }
 
     .toggle-raw:hover {

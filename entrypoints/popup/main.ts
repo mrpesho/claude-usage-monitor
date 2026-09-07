@@ -3,6 +3,8 @@
 
 import { KNOWN_METRICS, KNOWN_METRICS_MAP, ALL_KNOWN_KEYS, DEFAULT_BADGE_KEYS } from '@/utils/metrics';
 
+document.documentElement.classList.add(`browser-${import.meta.env.BROWSER}`);
+
 const contentEl = document.getElementById('content')!;
 const refreshBtn = document.getElementById('refreshBtn') as HTMLButtonElement;
 
@@ -503,7 +505,7 @@ function renderUsageSection(section: UsageSection): string {
           <span class="usage-label">${collapseIcon(isCollapsed)}${escapeHtml(section.label)}</span>
           <span class="usage-value" style="color:#666;">Disabled</span>
         </div>
-        <div class="usage-body"><div class="disabled-hint">Enable usage credits in your Claude account settings</div></div>
+        <div class="usage-body-wrap"><div class="usage-body"><div class="disabled-hint">Enable usage credits in your Claude account settings</div></div></div>
       </div>`;
   }
 
@@ -538,7 +540,7 @@ function renderUsageSection(section: UsageSection): string {
         </span>
         <span class="usage-value">${valueDisplay}</span>
       </div>
-      <div class="usage-body">`;
+      <div class="usage-body-wrap"><div class="usage-body">`;
 
   if (percentage !== null) {
     html += `<div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, percentage)}%;background:${barColor};"></div></div>`;
@@ -557,7 +559,7 @@ function renderUsageSection(section: UsageSection): string {
     html += '</div>';
   }
 
-  html += '</div></div>';
+  html += '</div></div></div>';
   return html;
 }
 
