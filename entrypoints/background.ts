@@ -229,8 +229,24 @@ export default defineBackground(() => {
   }
 
   // Badge cycling configuration
-  const BADGE_SOURCES = KNOWN_METRICS.map(m => ({
-    key: m.key, label: m.badgeLabel, color: m.color,
+  type BadgeSource = { key: string; label: string; color: string; textColor?: string };
+
+  // Mirrors Chrome's automatic pick (black or white, whichever contrasts more).
+  // Set explicitly because text color can't be reset to automatic once overridden.
+  function contrastingTextColor(hex: string): string {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const l = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 0xff) + 0.0722 * lin(n & 0xff);
+    return (l + 0.05) / 0.05 > 1.05 / (l + 0.05) ? '#000000' : '#FFFFFF';
+  }
+
+  function setBadgeColor(color: string, textColor?: string) {
+    action.setBadgeBackgroundColor({ color });
+    action.setBadgeTextColor?.({ color: textColor ?? contrastingTextColor(color) });
+  }
+
+  const BADGE_SOURCES: BadgeSource[] = KNOWN_METRICS.map(m => ({
+    key: m.key, label: m.badgeLabel, color: m.color, textColor: m.badgeTextColor,
   }));
   const CYCLE_INTERVAL_MS = 4000;
   let currentBadgeIndex = 0;
@@ -295,12 +311,12 @@ export default defineBackground(() => {
       displayBadgeForSource(usageData, bestSource);
     } else {
       action.setBadgeText({ text: '-' });
-      action.setBadgeBackgroundColor({ color: '#888888' });
+      setBadgeColor('#888888');
       action.setTitle({ title: 'Claude Usage - No active metric' });
     }
   }
 
-  function getBadgeSources(usageData: any, showUnknown = false): { key: string; label: string; color: string }[] {
+  function getBadgeSources(usageData: any, showUnknown = false): BadgeSource[] {
     const sources = [...BADGE_SOURCES];
 
     // Insert model-scoped limits from limits[] array before extra_usage
@@ -371,7 +387,7 @@ export default defineBackground(() => {
     const sources = getBadgeSources(usageData, showUnknown);
     if (sources.length === 0) {
       action.setBadgeText({ text: '-' });
-      action.setBadgeBackgroundColor({ color: '#888888' });
+      setBadgeColor('#888888');
       action.setTitle({ title: 'Claude Usage - No data' });
       return;
     }
@@ -389,25 +405,25 @@ export default defineBackground(() => {
     } while (currentBadgeIndex !== startIndex);
 
     action.setBadgeText({ text: '-' });
-    action.setBadgeBackgroundColor({ color: '#888888' });
+    setBadgeColor('#888888');
     action.setTitle({ title: 'Claude Usage - All sources hidden' });
   }
 
-  function displayBadgeForSource(usageData: any, source: { key: string; label: string; color: string }) {
+  function displayBadgeForSource(usageData: any, source: BadgeSource) {
     const percentage = getUtilization(usageData, source.key);
     if (percentage == null) return;
     const rounded = Math.round(percentage);
     const displayText = rounded >= 100 ? 'L' : `${rounded}`;
 
     action.setBadgeText({ text: displayText });
-    action.setBadgeBackgroundColor({ color: source.color });
+    setBadgeColor(source.color, source.textColor);
     action.setTitle({ title: `Claude Usage - ${source.label}: ${rounded}%` });
   }
 
   async function updateBadge(usageData: any) {
     if (!usageData) {
       action.setBadgeText({ text: '?' });
-      action.setBadgeBackgroundColor({ color: '#888888' });
+      setBadgeColor('#888888');
       action.setTitle({ title: 'Claude Usage - No data' });
       return;
     }
@@ -438,7 +454,7 @@ export default defineBackground(() => {
 
     if (!found) {
       action.setBadgeText({ text: '-' });
-      action.setBadgeBackgroundColor({ color: '#888888' });
+      setBadgeColor('#888888');
       action.setTitle({ title: 'Claude Usage - All sources hidden' });
     }
 
@@ -448,10 +464,10 @@ export default defineBackground(() => {
   function updateBadgeError(errorMessage: string) {
     if (errorMessage.includes('Not logged in') || errorMessage.includes('401')) {
       action.setBadgeText({ text: '!' });
-      action.setBadgeBackgroundColor({ color: '#f59e0b' });
+      setBadgeColor('#f59e0b');
     } else {
       action.setBadgeText({ text: 'X' });
-      action.setBadgeBackgroundColor({ color: '#dc2626' });
+      setBadgeColor('#dc2626');
     }
   }
 });
