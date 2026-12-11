@@ -6,12 +6,11 @@ export interface MetricConfig {
   label: string;       // Full label for popup cards
   badgeLabel: string;   // Short label for toolbar badge
   color: string;
-  badgeTextColor?: string; // Overrides automatic black/white badge text
 }
 
 export const KNOWN_METRICS: MetricConfig[] = [
   { key: 'five_hour',            label: '5-Hour Limit',         badgeLabel: '5h', color: '#D97706' },
-  { key: 'seven_day',            label: '7-Day Overall',        badgeLabel: '7d', color: '#3B82F6', badgeTextColor: '#FFFFFF' },
+  { key: 'seven_day',            label: '7-Day Overall',        badgeLabel: '7d', color: '#93C5FD' },
   { key: 'seven_day_sonnet',     label: '7-Day Sonnet',         badgeLabel: 'So', color: '#8B5CF6' },
   { key: 'seven_day_opus',       label: '7-Day Opus',           badgeLabel: 'Op', color: '#EC4899' },
   { key: 'seven_day_omelette',   label: '7-Day Design',         badgeLabel: 'De', color: '#F472B6' },
